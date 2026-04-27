@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Profile - EasyCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <!-- Profile Sidebar -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="profile-avatar mb-3">
+                        <div class="avatar-circle-admin">
+                            <i class="fas fa-user-shield fa-4x"></i>
+                        </div>
+                    </div>
+                    <h4>{{ session.admin_name }}</h4>
+                    <p class="text-muted">Administrator</p>
+                    <span class="badge bg-primary">Admin Access</span>
+                    <hr>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('admin_dashboard') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('admin_profile') }}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-user-cog"></i> My Profile
+                        </a>
+                        <a href="{{ url_for('admin_products') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box"></i> Manage Products
+                        </a>
+                        <a href="{{ url_for('admin_orders') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-truck"></i> Manage Orders
+                        </a>
+                        <a href="{{ url_for('admin_logout') }}" class="list-group-item list-group-item-action text-danger">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Stats Card -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-simple"></i> Quick Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Products:</span>
+                        <strong>{{ total_products }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Orders:</span>
+                        <strong>{{ total_orders }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Users:</span>
+                        <strong>{{ total_users }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Revenue:</span>
+                        <strong>₹{{ "%.2f"|format(total_revenue) }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <!-- Admin Profile Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-cog"></i> Admin Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('update_admin_profile') }}">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="name" class="form-label">Full Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control" id="name" name="name" 
+                                           value="{{ admin.name }}" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12 mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           value="{{ admin.email }}" readonly>
+                                    <span class="input-group-text bg-light">Verified Admin</span>
+                                </div>
+                                <small class="text-muted">Admin email cannot be changed</small>
+                            </div>
+                            
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Update Profile
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Change Password -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="fas fa-key"></i> Change Password</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('change_admin_password') }}">
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="current_password" 
+                                   name="current_password" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="new_password" 
+                                   name="new_password" required>
+                            <small class="text-muted">Minimum 6 characters</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirm_password" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirm_password" 
+                                   name="confirm_password" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-key"></i> Change Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Recent Admin Activity -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-box text-success"></i> Added new product
+                                </div>
+                                <small class="text-muted">2 hours ago</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-truck text-info"></i> Updated order status
+                                </div>
+                                <small class="text-muted">1 day ago</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-user text-primary"></i> Registered new admin
+                                </div>
+                                <small class="text-muted">3 days ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Permissions -->
+            <div class="card mt-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Admin Permissions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle text-success"></i> Manage Products</li>
+                                <li><i class="fas fa-check-circle text-success"></i> Manage Orders</li>
+                                <li><i class="fas fa-check-circle text-success"></i> View Users</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle text-success"></i> Update Order Status</li>
+                                <li><i class="fas fa-check-circle text-success"></i> View Analytics</li>
+                                <li><i class="fas fa-check-circle text-success"></i> Full System Access</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle-admin {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    color: white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.list-group-item-action:hover {
+    background-color: #f8f9fa;
+}
+
+.card {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+</style>
+
+<script>
+// Password confirmation validation
+document.getElementById('confirm_password').addEventListener('change', function() {
+    var newPass = document.getElementById('new_password').value;
+    var confirmPass = this.value;
+    if (newPass !== confirmPass) {
+        this.setCustomValidity('Passwords do not match');
+    } else {
+        this.setCustomValidity('');
+    }
+});
+
+// Password strength indicator
+document.getElementById('new_password').addEventListener('input', function() {
+    var password = this.value;
+    var strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.match(/[a-z]+/)) strength++;
+    if (password.match(/[A-Z]+/)) strength++;
+    if (password.match(/[0-9]+/)) strength++;
+    if (password.match(/[$@#&!]+/)) strength++;
+    
+    var strengthText = '';
+    var strengthColor = '';
+    
+    switch(strength) {
+        case 0:
+        case 1:
+            strengthText = 'Weak';
+            strengthColor = 'danger';
+            break;
+        case 2:
+        case 3:
+            strengthText = 'Medium';
+            strengthColor = 'warning';
+            break;
+        case 4:
+        case 5:
+            strengthText = 'Strong';
+            strengthColor = 'success';
+            break;
+    }
+    
+    if (password.length > 0) {
+        // You can add a strength indicator element
+        console.log('Password strength: ' + strengthText);
+    }
+});
+</script>
+{% endblock %}

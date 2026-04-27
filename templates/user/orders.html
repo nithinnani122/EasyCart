@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - EasyCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-box"></i> My Orders</h2>
+    
+    <div class="row">
+        {% for order in orders %}
+        <div class="col-12 mb-3">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <strong>Order #{{ order.order_number }}</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-calendar"></i> {{ order.created_at[:10] }}
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-rupee-sign"></i> ₹{{ "%.2f"|format(order.amount) }}
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-{{ 'success' if order.order_status == 'delivered' else 'warning' if order.order_status == 'processing' else 'info' }}">
+                                {{ order.order_status|title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <p><strong>Delivery Address:</strong><br>
+                            {{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+                            <p><strong>Phone:</strong> {{ order.phone }}</p>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="{{ url_for('user_order_detail', order_number=order.order_number) }}" class="btn btn-info">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            {% if order.order_status == 'delivered' %}
+                            <button class="btn btn-success mt-2" onclick="alert('Thank you for shopping with us!')">
+                                <i class="fas fa-star"></i> Rate Order
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                <h3>No orders yet</h3>
+                <p>Start shopping to see your orders here!</p>
+                <a href="{{ url_for('user_products') }}" class="btn btn-primary">
+                    <i class="fas fa-shop"></i> Start Shopping
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

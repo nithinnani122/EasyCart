@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Best Deals{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">WARE <span style="color: #ffd700;">BIG SALE</span></h1>
+                <h2 class="display-3 fw-bold mb-3">UP TO 45% OFF</h2>
+                <p class="lead mb-4">For a limited time only</p>
+                <a href="{{ url_for('user_products') }}" class="btn btn-primary btn-lg px-5 py-3">
+                    Shop Now <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-badge">
+                    <i class="fas fa-tag"></i> Limited Time Offer
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="section-title">Our Trending Products</h2>
+        <p class="text-muted">Discover our most popular items</p>
+    </div>
+    <div class="row g-4">
+        {% for product in featured_products %}
+        <div class="col-md-6 col-lg-3">
+            <div class="product-card" onclick="window.location.href='{{ url_for('product_details', product_id=product.product_id) }}'">
+                <div class="product-badge">Trending</div>
+                <img src="{{ url_for('static', filename='uploads/product_images/' + (product.image or 'default.jpg')) }}" 
+                     class="product-img" alt="{{ product.name }}"
+                     onerror="this.src='https://placehold.co/400x400/ff6b35/white?text={{ product.name|replace(' ', '+') }}'">
+                <div class="product-info">
+                    <h5 class="product-title">{{ product.name }}</h5>
+                    <div class="price-container">
+                        <span class="current-price">₹{{ "%.2f"|format(product.price) }}</span>
+                        {% if product.original_price and product.original_price > product.price %}
+                            <span class="original-price">₹{{ "%.2f"|format(product.original_price) }}</span>
+                            <span class="discount">{{ ((product.original_price - product.price) / product.original_price * 100)|int }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{{ url_for('add_to_cart', product_id=product.product_id) }}" 
+                           class="btn btn-outline-primary btn-sm flex-grow-1" onclick="event.stopPropagation()">
+                            <i class="fas fa-cart-plus"></i> Cart
+                        </a>
+                        <a href="{{ url_for('buy_now', product_id=product.product_id) }}" 
+                           class="btn btn-primary btn-sm flex-grow-1" onclick="event.stopPropagation()">
+                            <i class="fas fa-bolt"></i> Buy
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="category-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Our Top Categories</h2>
+            <p class="text-muted">Shop by category</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card">
+                    <i class="fas fa-headphones fa-3x mb-3"></i>
+                    <h4>Audio Accessories</h4>
+                    <p>Speakers, Headphones & More</p>
+                    <a href="{{ url_for('user_products', category='Audio Accessories') }}" class="btn btn-outline-primary">Shop Now</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card">
+                    <i class="fas fa-microchip fa-3x mb-3"></i>
+                    <h4>Smart Home Devices</h4>
+                    <p>Bulbs, Plugs & Thermostats</p>
+                    <a href="{{ url_for('user_products', category='Smart Home Devices') }}" class="btn btn-outline-primary">Shop Now</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card">
+                    <i class="fas fa-tv fa-3x mb-3"></i>
+                    <h4>Home Theater Systems</h4>
+                    <p>Complete Entertainment</p>
+                    <a href="{{ url_for('user_products', category='Home Theater Systems') }}" class="btn btn-outline-primary">Shop Now</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="category-card">
+                    <i class="fas fa-bluetooth fa-3x mb-3"></i>
+                    <h4>Wireless Headphones</h4>
+                    <p>Premium Sound Quality</p>
+                    <a href="{{ url_for('user_products', category='Wireless Headphones') }}" class="btn btn-outline-primary">Shop Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="section-title">New Arrivals</h2>
+        <p class="text-muted">Check out our latest products</p>
+    </div>
+    <div class="row g-4">
+        {% for product in all_products[:4] %}
+        <div class="col-md-6 col-lg-3">
+            <div class="product-card" onclick="window.location.href='{{ url_for('product_details', product_id=product.product_id) }}'">
+                <img src="{{ url_for('static', filename='uploads/product_images/' + (product.image or 'default.jpg')) }}" 
+                     class="product-img" alt="{{ product.name }}"
+                     onerror="this.src='https://placehold.co/400x400/f7931e/white?text={{ product.name|replace(' ', '+') }}'">
+                <div class="product-info">
+                    <h5 class="product-title">{{ product.name }}</h5>
+                    <p class="text-muted small">{{ product.category }}</p>
+                    <div class="price-container">
+                        <span class="current-price">₹{{ "%.2f"|format(product.price) }}</span>
+                        {% if product.original_price and product.original_price > product.price %}
+                            <span class="original-price">₹{{ "%.2f"|format(product.original_price) }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{{ url_for('add_to_cart', product_id=product.product_id) }}" 
+                           class="btn btn-outline-primary btn-sm flex-grow-1" onclick="event.stopPropagation()">
+                            <i class="fas fa-cart-plus"></i> Cart
+                        </a>
+                        <a href="{{ url_for('buy_now', product_id=product.product_id) }}" 
+                           class="btn btn-primary btn-sm flex-grow-1" onclick="event.stopPropagation()">
+                            <i class="fas fa-bolt"></i> Buy
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<style>
+.product-card {
+    cursor: pointer;
+}
+</style>
+{% endblock %}

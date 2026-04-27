@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Shipping Address - EasyCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-map-marker-alt"></i> Shipping Address</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('user_address') }}">
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Full Address *</label>
+                            <textarea class="form-control" id="address" name="address" rows="3" required 
+                                      placeholder="House No., Street, Landmark"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label">City *</label>
+                                <input type="text" class="form-control" id="city" name="city" required 
+                                       placeholder="Enter city">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="state" class="form-label">State *</label>
+                                <input type="text" class="form-control" id="state" name="state" required 
+                                       placeholder="Enter state">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="pincode" class="form-label">PIN Code *</label>
+                                <input type="text" class="form-control" id="pincode" name="pincode" required 
+                                       pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required 
+                                       pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Please ensure all details are correct. This address will be used for delivery.
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-credit-card"></i> Proceed to Payment
+                            </button>
+                            <a href="{{ url_for('view_cart') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Cart
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validate PIN code and phone number
+document.getElementById('pincode').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+});
+
+document.getElementById('phone').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+});
+</script>
+{% endblock %}

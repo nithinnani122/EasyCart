@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - EasyCart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('user_products') }}">Products</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('user_products', category=product.category) }}">{{ product.category }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="product-detail-card">
+        <div class="row g-0">
+            <div class="col-md-6">
+                <img src="{{ url_for('static', filename='uploads/product_images/' + (product.image or 'default.jpg')) }}" 
+                     class="product-detail-img" alt="{{ product.name }}"
+                     onerror="this.src='https://placehold.co/400x400/ff6b35/white?text={{ product.name|replace(' ', '+') }}'">
+            </div>
+            <div class="col-md-6">
+                <div class="product-detail-info">
+                    {% if product.stock > 0 %}
+                        <span class="badge bg-success mb-3">In Stock</span>
+                    {% else %}
+                        <span class="badge bg-danger mb-3">Out of Stock</span>
+                    {% endif %}
+                    
+                    <h1 class="mb-3">{{ product.name }}</h1>
+                    
+                    <div class="mb-3">
+                        <span class="h2 text-primary">₹{{ "%.2f"|format(product.price) }}</span>
+                        {% if product.original_price and product.original_price > product.price %}
+                            <span class="text-muted ms-2"><s>₹{{ "%.2f"|format(product.original_price) }}</s></span>
+                            <span class="badge bg-danger ms-2">{{ ((product.original_price - product.price) / product.original_price * 100)|int }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star-half-alt text-warning"></i>
+                        <span class="text-muted ms-2">(4.5/5 - 120 reviews)</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p class="text-muted">{{ product.description }}</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Category:</strong> {{ product.category }}</p>
+                                <p><strong>SKU:</strong> #{{ product.product_id }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Stock:</strong> {{ product.stock }} units</p>
+                                <p><strong>Warranty:</strong> 1 Year</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="decrementQuantity()">-</button>
+                        <input type="number" id="quantity" class="quantity-input" value="1" min="1" max="{{ product.stock }}">
+                        <button class="quantity-btn" onclick="incrementQuantity()">+</button>
+                    </div>
+                    
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="{{ url_for('add_to_cart', product_id=product.product_id) }}" class="btn btn-outline-primary btn-lg flex-grow-1">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </a>
+                        <button onclick="buyNow()" class="btn btn-primary btn-lg flex-grow-1">
+                            <i class="fas fa-bolt"></i> Buy Now
+                        </button>
+                        <button class="btn btn-outline-danger btn-lg" onclick="addToWishlist({{ product.product_id }}, '{{ product.name }}')">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <i class="fas fa-truck fa-2x text-primary"></i>
+                                <p class="small mt-2">Free Delivery</p>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-undo-alt fa-2x text-primary"></i>
+                                <p class="small mt-2">7 Days Return</p>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-shield-alt fa-2x text-primary"></i>
+                                <p class="small mt-2">Secure Payment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h3 class="section-title text-center mb-4">You May Also Like</h3>
+        <div class="row g-4">
+            {% for related in related_products[:4] %}
+            <div class="col-md-6 col-lg-3">
+                <div class="product-card" onclick="window.location.href='{{ url_for('product_details', product_id=related.product_id) }}'">
+                    <img src="https://placehold.co/400x400/ff6b35/white?text={{ related.name|replace(' ', '+') }}" 
+                         class="product-img" alt="{{ related.name }}">
+                    <div class="product-info">
+                        <h5 class="product-title">{{ related.name }}</h5>
+                        <div class="price-container">
+                            <span class="current-price">₹{{ "%.2f"|format(related.price) }}</span>
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <a href="{{ url_for('add_to_cart', product_id=related.product_id) }}" 
+                               class="btn btn-outline-primary btn-sm flex-grow-1" onclick="event.stopPropagation()">
+                                <i class="fas fa-cart-plus"></i> Cart
+                            </a>
+                            <a href="{{ url_for('buy_now', product_id=related.product_id) }}" 
+                               class="btn btn-primary btn-sm flex-grow-1" onclick="event.stopPropagation()">
+                                <i class="fas fa-bolt"></i> Buy
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function incrementQuantity() {
+    let input = document.getElementById('quantity');
+    let max = parseInt(input.getAttribute('max'));
+    let current = parseInt(input.value);
+    if (current < max) {
+        input.value = current + 1;
+    }
+}
+
+function decrementQuantity() {
+    let input = document.getElementById('quantity');
+    let current = parseInt(input.value);
+    if (current > 1) {
+        input.value = current - 1;
+    }
+}
+
+function buyNow() {
+    let quantity = document.getElementById('quantity').value;
+    let productId = {{ product.product_id }};
+    
+    // Create a form and submit
+    let form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/buy-now-with-quantity/' + productId;
+    
+    let input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'quantity';
+    input.value = quantity;
+    
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function addToWishlist(productId, productName) {
+    let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+    
+    if (!wishlist.includes(productId)) {
+        wishlist.push(productId);
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        alert(productName + ' added to wishlist!');
+    } else {
+        alert(productName + ' is already in your wishlist!');
+    }
+}
+</script>
+{% endblock %}

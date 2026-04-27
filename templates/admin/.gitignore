@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+env/
+venv/
+.env
+*.log
+
+# Database
+database.db
+*.sqlite
+*.sqlite3
+
+# Uploads (optional – keep folder structure)
+static/uploads/product_images/*
+!static/uploads/product_images/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Flask
+instance/

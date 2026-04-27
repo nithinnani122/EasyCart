@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>My Orders</h3>
+
+{% for o in orders %}
+<div class="card-box mb-3">
+
+<p><strong>Order ID:</strong> {{o['order_id']}}</p>
+<p><strong>Amount:</strong> ₹{{o['amount']}}</p>
+<p><strong>Status:</strong> {{o['payment_status']}}</p>
+
+<a href="/invoice/{{o['order_id']}}" class="btn btn-primary btn-sm">Download Invoice</a>
+
+</div>
+{% endfor %}
+
+{% endblock %}
