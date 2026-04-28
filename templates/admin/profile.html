@@ -9,10 +9,24 @@
             <!-- Profile Sidebar -->
             <div class="card">
                 <div class="card-body text-center">
+                    <!-- Profile Avatar with Upload -->
                     <div class="profile-avatar mb-3">
-                        <div class="avatar-circle-admin">
-                            <i class="fas fa-user-shield fa-4x"></i>
-                        </div>
+                        {% if admin.profile_image and admin.profile_image != 'default-avatar.png' %}
+                            <img src="{{ url_for('static', filename='uploads/profile_images/' + admin.profile_image) }}" 
+                                 class="avatar-circle-img" style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 3px solid #ff6b35;">
+                        {% else %}
+                            <div class="avatar-circle-admin">
+                                <i class="fas fa-user-shield fa-4x"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('upload_admin_profile_image') }}" enctype="multipart/form-data" class="mt-3">
+                            <div class="input-group">
+                                <input type="file" class="form-control" name="profile_image" accept="image/*" required>
+                                <button class="btn btn-outline-primary" type="submit">Upload</button>
+                            </div>
+                            <small class="text-muted">JPG, PNG, GIF (max 2MB)</small>
+                        </form>
                     </div>
                     <h4>{{ session.admin_name }}</h4>
                     <p class="text-muted">Administrator</p>
@@ -136,7 +150,7 @@
                 </div>
             </div>
             
-            <!-- Recent Admin Activity -->
+            <!-- Recent Admin Activity (static) -->
             <div class="card">
                 <div class="card-header bg-success text-white">
                     <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activity</h5>
@@ -145,26 +159,14 @@
                     <div class="list-group list-group-flush">
                         <div class="list-group-item">
                             <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <i class="fas fa-box text-success"></i> Added new product
-                                </div>
+                                <div><i class="fas fa-box text-success"></i> Added new product</div>
                                 <small class="text-muted">2 hours ago</small>
                             </div>
                         </div>
                         <div class="list-group-item">
                             <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <i class="fas fa-truck text-info"></i> Updated order status
-                                </div>
+                                <div><i class="fas fa-truck text-info"></i> Updated order status</div>
                                 <small class="text-muted">1 day ago</small>
-                            </div>
-                        </div>
-                        <div class="list-group-item">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <i class="fas fa-user text-primary"></i> Registered new admin
-                                </div>
-                                <small class="text-muted">3 days ago</small>
                             </div>
                         </div>
                     </div>
@@ -213,17 +215,13 @@
     box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
-.list-group-item-action:hover {
-    background-color: #f8f9fa;
-}
-
-.card {
+.avatar-circle-img {
+    border: 3px solid #ff6b35;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 </style>
 
 <script>
-// Password confirmation validation
 document.getElementById('confirm_password').addEventListener('change', function() {
     var newPass = document.getElementById('new_password').value;
     var confirmPass = this.value;
@@ -231,43 +229,6 @@ document.getElementById('confirm_password').addEventListener('change', function(
         this.setCustomValidity('Passwords do not match');
     } else {
         this.setCustomValidity('');
-    }
-});
-
-// Password strength indicator
-document.getElementById('new_password').addEventListener('input', function() {
-    var password = this.value;
-    var strength = 0;
-    if (password.length >= 6) strength++;
-    if (password.match(/[a-z]+/)) strength++;
-    if (password.match(/[A-Z]+/)) strength++;
-    if (password.match(/[0-9]+/)) strength++;
-    if (password.match(/[$@#&!]+/)) strength++;
-    
-    var strengthText = '';
-    var strengthColor = '';
-    
-    switch(strength) {
-        case 0:
-        case 1:
-            strengthText = 'Weak';
-            strengthColor = 'danger';
-            break;
-        case 2:
-        case 3:
-            strengthText = 'Medium';
-            strengthColor = 'warning';
-            break;
-        case 4:
-        case 5:
-            strengthText = 'Strong';
-            strengthColor = 'success';
-            break;
-    }
-    
-    if (password.length > 0) {
-        // You can add a strength indicator element
-        console.log('Password strength: ' + strengthText);
     }
 });
 </script>

@@ -6,99 +6,135 @@
 <div class="container py-4">
     <h2 class="mb-4"><i class="fas fa-shopping-cart"></i> Shopping Cart</h2>
     
-    {% if cart %}
-    <div class="row">
-        <div class="col-md-8">
-            {% for key, item in cart.items() %}
-            <div class="cart-item">
-                <div class="row align-items-center">
-                    <div class="col-md-2">
-                        <img src="{{ url_for('static', filename='uploads/product_images/' + (item.image or 'default.jpg')) }}" 
-                             class="cart-item-img" alt="{{ item.name }}"
-                             onerror="this.src='https://placehold.co/80x80/ff6b35/white?text={{ item.name|replace(' ', '+') }}'">
+    <form id="selected-items-form" method="POST" action="{{ url_for('buy_selected') }}">
+        {% if cart %}
+        <div class="row">
+            <div class="col-md-8">
+                {% for key, item in cart.items() %}
+                <div class="cart-item">
+                    <div class="row align-items-center">
+                        <div class="col-md-1">
+                            <input type="checkbox" name="selected_items" value="{{ item.id }}" 
+                                   class="form-check-input item-checkbox" 
+                                   data-price="{{ item.price * item.quantity }}">
+                        </div>
+                        <div class="col-md-2">
+                            <img src="{{ url_for('static', filename='uploads/product_images/' + (item.image or 'default.jpg')) }}" 
+                                 class="cart-item-img" alt="{{ item.name }}"
+                                 onerror="this.src='https://placehold.co/80x80/ff6b35/white?text={{ item.name|replace(' ', '+') }}'">
+                        </div>
+                        <div class="col-md-3">
+                            <h5>{{ item.name }}</h5>
+                            <p class="text-muted mb-0">Price: ₹{{ "%.2f"|format(item.price) }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <form method="POST" action="{{ url_for('update_cart') }}" id="update-form-{{ item.id }}">
+                                <input type="hidden" name="product_id" value="{{ item.id }}">
+                                <div class="input-group">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="updateQuantity({{ item.id }}, -1)">-</button>
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" 
+                                           class="form-control text-center quantity-input" id="quantity-{{ item.id }}"
+                                           style="width: 60px;" min="1" readonly>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="updateQuantity({{ item.id }}, 1)">+</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-2">
+                            <h5 class="cart-item-price" data-total="{{ item.price * item.quantity }}">
+                                ₹{{ "%.2f"|format(item.price * item.quantity) }}
+                            </h5>
+                        </div>
+                        <div class="col-md-1">
+                            <a href="{{ url_for('remove_from_cart', product_id=item.id) }}" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <h5>{{ item.name }}</h5>
-                        <p class="text-muted mb-0">Price: ₹{{ "%.2f"|format(item.price) }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="col-md-4">
+                <div class="cart-summary">
+                    <h4>Order Summary</h4>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal">₹{{ "%.2f"|format(total) }}</span>
                     </div>
-                    <div class="col-md-3">
-                        <form method="POST" action="{{ url_for('update_cart') }}" id="update-form-{{ item.id }}">
-                            <input type="hidden" name="product_id" value="{{ item.id }}">
-                            <div class="input-group">
-                                <button type="button" class="btn btn-outline-secondary" onclick="updateQuantity({{ item.id }}, -1)">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                                <input type="number" name="quantity" value="{{ item.quantity }}" 
-                                       class="form-control text-center quantity-input" id="quantity-{{ item.id }}"
-                                       style="width: 60px;" min="1" readonly>
-                                <button type="button" class="btn btn-outline-secondary" onclick="updateQuantity({{ item.id }}, 1)">
-                                    <i class="fas fa-plus"></i>
-                                </button>
-                            </div>
-                        </form>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span>Free</span>
                     </div>
-                    <div class="col-md-2">
-                        <h5 class="cart-item-price" data-price="{{ item.price }}">
-                            ₹{{ "%.2f"|format(item.price * item.quantity) }}
-                        </h5>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong class="text-primary" id="cart-total">₹{{ "%.2f"|format(total) }}</strong>
                     </div>
-                    <div class="col-md-1">
-                        <a href="{{ url_for('remove_from_cart', product_id=item.id) }}" class="btn btn-danger btn-sm">
-                            <i class="fas fa-trash"></i>
-                        </a>
-                    </div>
+                    <hr>
+                    <button type="submit" form="selected-items-form" class="btn btn-primary w-100 mb-2" id="buy-selected-btn">
+                        <i class="fas fa-shopping-cart"></i> Buy Selected
+                    </button>
+                    <a href="{{ url_for('user_address') }}" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-arrow-right"></i> Proceed to Checkout (All)
+                    </a>
+                    <button type="button" class="btn btn-secondary w-100" onclick="selectAllItems()">
+                        <i class="fas fa-check-double"></i> Select All
+                    </button>
                 </div>
             </div>
-            {% endfor %}
         </div>
-        
-        <div class="col-md-4">
-            <div class="cart-summary">
-                <h4>Order Summary</h4>
-                <hr>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Subtotal:</span>
-                    <span>₹{{ "%.2f"|format(total) }}</span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Shipping:</span>
-                    <span>Free</span>
-                </div>
-                <div class="d-flex justify-content-between mb-3">
-                    <strong>Total:</strong>
-                    <strong class="text-primary">₹{{ "%.2f"|format(total) }}</strong>
-                </div>
-                <hr>
-                <!-- FIXED: changed 'address' to 'user_address' -->
-                <a href="{{ url_for('user_address') }}" class="btn btn-primary w-100">
-                    <i class="fas fa-arrow-right"></i> Proceed to Checkout
-                </a>
-                <a href="{{ url_for('user_products') }}" class="btn btn-outline-primary w-100 mt-2">
-                    <i class="fas fa-shop"></i> Continue Shopping
-                </a>
-            </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h3>Your cart is empty</h3>
+            <p>Looks like you haven't added any items to your cart yet.</p>
+            <a href="{{ url_for('user_products') }}" class="btn btn-primary">
+                <i class="fas fa-shop"></i> Start Shopping
+            </a>
         </div>
-    </div>
-    {% else %}
-    <div class="text-center py-5">
-        <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
-        <h3>Your cart is empty</h3>
-        <p>Looks like you haven't added any items to your cart yet.</p>
-        <a href="{{ url_for('user_products') }}" class="btn btn-primary">
-            <i class="fas fa-shop"></i> Start Shopping
-        </a>
-    </div>
-    {% endif %}
+        {% endif %}
+    </form>
 </div>
 
 <script>
+// Update the displayed total based on checked checkboxes
+function updateSelectedTotal() {
+    let selectedTotal = 0;
+    document.querySelectorAll('.item-checkbox:checked').forEach(cb => {
+        let price = parseFloat(cb.getAttribute('data-price'));
+        if (!isNaN(price)) {
+            selectedTotal += price;
+        }
+    });
+    document.getElementById('cart-subtotal').innerText = '₹' + selectedTotal.toFixed(2);
+    document.getElementById('cart-total').innerText = '₹' + selectedTotal.toFixed(2);
+}
+
+// Attach change event to all checkboxes
+document.querySelectorAll('.item-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateSelectedTotal);
+});
+
+// Select / Deselect all items
+function selectAllItems() {
+    let checkboxes = document.querySelectorAll('.item-checkbox');
+    let allChecked = Array.from(checkboxes).every(cb => cb.checked);
+    checkboxes.forEach(cb => {
+        cb.checked = !allChecked;
+    });
+    updateSelectedTotal();
+}
+
+// Initial calculation on page load
+document.addEventListener('DOMContentLoaded', updateSelectedTotal);
+
+// Quantity update (existing)
 function updateQuantity(productId, change) {
-    let quantityInput = document.getElementById(`quantity-${productId}`);
-    let currentQty = parseInt(quantityInput.value);
+    let input = document.getElementById(`quantity-${productId}`);
+    let currentQty = parseInt(input.value);
     let newQty = currentQty + change;
-    
     if (newQty >= 1) {
-        quantityInput.value = newQty;
+        input.value = newQty;
         document.getElementById(`update-form-${productId}`).submit();
     }
 }
